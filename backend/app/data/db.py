@@ -1,18 +1,17 @@
 import os
+from dotenv import load_dotenv
 from typing import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-DATABASE_URL  = os.getenv("DATABASE_URL","sqlite:///./power_forecast.db")
+load_dotenv()
 
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args=connect_args,
-    future=True,
-    pool_pre_ping=True
-)
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL nije definisan u .env fajlu.")
+
+engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(
     bind=engine,
